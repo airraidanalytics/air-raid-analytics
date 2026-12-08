@@ -118,8 +118,7 @@ main { padding-block: 16px 8px; }
 .pw-m { font-size: 13px; }
 .tablebox { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; scrollbar-width: thin; }
 
-.postbox { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; scrollbar-width: thin; margin-top: 8px; }
-.postbox table.post td, .postbox table.post th { white-space: normal; }
+
 
 .post-odds { margin: 10px 0 4px; }
 .post-odds h4 { margin: 14px 0 6px; font-size: 13px; letter-spacing: .02em; }
@@ -130,27 +129,15 @@ main { padding-block: 16px 8px; }
 .post-odds th.l, .post-odds td.l { text-align: left; }
 .post-odds td.l .team { gap: 6px; }
 .post-odds td.hi { font-weight: 700; }
-.postbox .hct, .slate .hct, .gcard .hct { display: inline-block; font-size: 11px; font-weight: 700; padding: 0 6px; border-radius: 999px; background: var(--band); color: var(--muted); white-space: nowrap; cursor: help; margin-left: 6px; }
+.post-odds td.ok { color: var(--win); font-weight: 700; } .post-odds td.no { color: var(--loss); font-weight: 700; }
+.post-odds td.bw { white-space: normal; color: var(--muted); font-size: 12px; text-align: left; max-width: 220px; }
+@media (max-width: 560px) { .post-odds .bw { display: none; } }
+.slate .hct, .gcard .hct { display: inline-block; font-size: 11px; font-weight: 700; padding: 0 6px; border-radius: 999px; background: var(--band); color: var(--muted); white-space: nowrap; cursor: help; margin-left: 6px; }
 .slate td.kick .bn { display: block; font-size: 11px; color: var(--muted); white-space: normal; max-width: 150px; line-height: 1.25; margin-top: 2px; }   
 .gcard .top .tl > span.bn { white-space: normal; color: var(--ink); font-weight: 600; }
 .gcard .teams .team:has(.hct) { flex-wrap: wrap; row-gap: 2px; }   
 .gcard .teams .team:has(.hct) .nm { overflow-wrap: normal; }
 .gcard .teams .team .hct { margin-left: 0; }
-@media (max-width: 1079px) { .postbox table.post { font-size: 13px; } .postbox table.post td.kick { min-width: 64px; } }
-
-@media (max-width: 640px) {
-  .postbox table.post thead { display: none; }
-  .postbox table.post, .postbox table.post tbody { display: block; }
-  .postbox table.post tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 10px; padding: 10px 12px; border-bottom: 1px solid var(--rule); }
-  .postbox table.post td { display: block; padding: 0; text-align: left; border: 0; min-width: 0; }
-  .postbox table.post td.kick { grid-column: 1 / -1; color: var(--muted); font-size: 12px; }
-  .postbox table.post td.kick br { display: none; }
-  .postbox table.post td.kick .sm::before { content: ' \00b7  '; }
-  .postbox table.post td.pg { grid-column: 1 / -1; }
-  .postbox table.post td.pf { grid-column: 1 / -1; }
-  .postbox table.post td.pf:empty { display: none; }
-  .postbox table.post td[data-k]::before { content: attr(data-k); display: block; font-size: 11px; font-weight: 600; color: var(--muted); }
-}
 .tabs.more, .sitw.more, .dscr.more { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
 .tablebox.more { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
 table.slate { border-collapse: collapse; width: 100%; font-size: 14px; }
@@ -1100,16 +1087,28 @@ st.style.setProperty("--sfs",fs+"px")}}))}window.addEventListener("resize",(()=>
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(alignStrip)
 const PLAYED_H=4
 const isDone=r=>!!(r.live&&r.live.state==="post")||!!r.result||!(r.live&&(r.live.state==="in"||r.live.state==="pp"||r.live.state==="pre"))&&isFinite(doneAt(r))&&Date.now()>=doneAt(r)
-const BOWL_TEST={n:374,mae:"13.58",line:"12.64",w:138,l:149,pct:"48.1"}
-const BOWL_MODEL={n:134,mae:"12.72",prev:"12.86",line:"11.89",w:56,l:56,pct:"50.0",q50:"11.4",q80:"19.5"}
-const BOWL_WF={n:333,mae:"12.99",prev:"13.15",line:"12.72",q50:"11.2",q80:"19.9"}
-const BOWL_STARS={1:[64,43],2:[36,26],3:[56,53]}
+const BOWL_MODEL={n:134,mae:"12.72",prev:"12.86",line:"11.80",w:55,l:57,pct:"49.1",q50:"11.4",q80:"19.5"}
+const BOWL_WF={n:333,mae:"12.99",prev:"13.15",line:"12.70",q50:"11.2",q80:"19.9"}
+const BOWL_STARS={1:[64,43],2:[36,25],3:[57,54]}
 const pct=x=>x>=.995?x>=1?"100%":">99%":x<.005?x>0?"<1%":"0%":Math.round(100*x)+"%"
 function oddsHTML(){const C=D.cfp
 if(!C||!C.teams||!C.teams.length)return""
 const T=C.teams,top=Math.max(...T.map((r=>r.ch))),MT={};(D.mx&&D.mx.teams||[]).forEach((t=>{MT[t.t]=t}))
 const tb=n=>badge({team:n,abbr:MT[n]&&MT[n].a||n.slice(0,4).toUpperCase(),color:MT[n]&&MT[n].c||"#444444"})
-return'<div class="post-odds"><h4>Playoff odds</h4><div class="ow"><table><thead><tr><th scope="col">Seed</th><th scope="col" class="l">Team</th>'+'<th scope="col" title="Wins its first-round game (a bye: already there)">Quarters</th><th scope="col" title="Wins its quarterfinal">Semis</th>'+'<th scope="col" title="Wins its semifinal">Final</th><th scope="col" title="Wins the national championship">Title</th></tr></thead><tbody>'+T.map((r=>"<tr><td>"+r.seed+'</td><td class="l"><span class="team">'+tb(r.t)+"<span>"+esc(r.t)+"</span></span></td><td>"+pct(r.qf)+"</td><td>"+pct(r.sf)+"</td><td>"+pct(r.fin)+"</td><td"+(r.ch===top?' class="hi"':"")+">"+pct(r.ch)+"</td></tr>")).join("")+'</tbody></table></div><p class="sm">Every game through the bracket from the bowl model’s projections (a game already played counts as played): ratings, home field and travel at each site, days of rest since each team’s last game, record, players out. The semifinal sites are not paired with quarterfinals in the announcement, so each semifinal is averaged over the Orange and Sugar Bowl.</p></div>'}function confHTML(P){const CF={};(D.mx&&D.mx.teams||[]).forEach((t=>{CF[t.t]=t.cf}))
+return'<div class="post-odds"><h4>Playoff odds</h4><div class="ow"><table><thead><tr><th scope="col">Seed</th><th scope="col" class="l">Team</th>'+'<th scope="col" title="Wins its first-round game (a bye: already there)">Quarters</th><th scope="col" title="Wins its quarterfinal">Semis</th>'+'<th scope="col" title="Wins its semifinal">Final</th><th scope="col" title="Wins the national championship">Title</th></tr></thead><tbody>'+T.map((r=>"<tr><td>"+r.seed+'</td><td class="l"><span class="team">'+tb(r.t)+"<span>"+esc(r.t)+"</span></span></td><td>"+pct(r.qf)+"</td><td>"+pct(r.sf)+"</td><td>"+pct(r.fin)+"</td><td"+(r.ch===top?' class="hi"':"")+">"+pct(r.ch)+"</td></tr>")).join("")+'</tbody></table></div><p class="sm">Every game through the bracket from the bowl model’s projections (a game already played counts as played): ratings, home field and travel at each site, days of rest since each team’s last game, record, players out. The semifinal sites are not paired with quarterfinals in the announcement, so each semifinal is averaged over the Orange and Sugar Bowl.</p></div>'}function poolHTML(P){const G=P.map((r=>{const ph=parseFloat(r.win)/100
+if(!isFinite(ph))return null
+const home=ph>=.5,pick=home?r.home:r.away,opp=home?r.away:r.home,c=home?ph:1-ph
+const fin=r.home.score!=null&&r.away.score!=null&&isDone(r)
+return{r:r,pick:pick,opp:opp,c:c,hit:fin?(home?r.home.score-r.away.score:r.away.score-r.home.score)>0:null}})).filter(Boolean).sort(((a,b)=>b.c-a.c||String(a.r.kick_iso||"").localeCompare(String(b.r.kick_iso||""))))
+if(!G.length)return""
+const N=G.length
+let got=0,poss=0,done=0
+G.forEach(((g,i)=>{const pts=N-i
+if(g.hit!=null){done++
+poss+=pts
+if(g.hit)got+=pts}}))
+const tb=t=>badge(t)
+return'<div class="post-odds"><h4>Bowl confidence pool</h4><div class="ow"><table><thead><tr><th scope="col" title="Confidence points: '+N+' for the surest pick, 1 for the least">Pts</th>'+'<th scope="col" class="l">Pick</th><th scope="col" class="l">Over</th><th scope="col" class="l bw">Game</th><th scope="col" title="The pick’s chance to win outright">Win%</th><th scope="col"><span class="sr">Result</span></th></tr></thead><tbody>'+G.map(((g,i)=>"<tr><td>"+(N-i)+'</td><td class="l"><span class="team">'+tb(g.pick)+"<span>"+esc(g.pick.team)+'</span></span></td><td class="l">'+esc(g.opp.team)+'</td><td class="bw">'+esc(g.r.bowl||"")+" · "+esc(g.r.date||"")+"</td><td>"+Math.round(100*g.c)+"%</td>"+(g.hit==null?"<td></td>":g.hit?'<td class="ok" title="Won">✓</td>':'<td class="no" title="Lost">✗</td>')+"</tr>")).join("")+'</tbody></table></div><p class="sm">The model’s straight-up pick in each game, ranked by its Win% (the bowl model’s projection, 14 points wide).'+(done?" So far: "+got+" of "+poss+" points on "+done+(done===1?" final.":" finals."):"")+"</p></div>"}function confHTML(P){const CF={};(D.mx&&D.mx.teams||[]).forEach((t=>{CF[t.t]=t.cf}))
 const A={}
 P.forEach((r=>{const ph=parseFloat(r.win)/100
 if(!isFinite(ph))return
@@ -1130,7 +1129,7 @@ const rec=k=>{const g=P.filter((r=>r.stars===k&&r.result))
 const w=g.filter((r=>r.result==="W")).length,l=g.filter((r=>r.result==="L")).length,p=g.filter((r=>r.result==="P")).length
 return w+"–"+l+(p?"–"+p:"")}
 const ks=[1,2,3].filter((k=>k<=SLOTS))
-el.innerHTML='<h3 class="day">BOWLS AND THE CFP<span><span class="sr">, </span>'+P.length+(P.length===1?" game":" games")+" on the slate</span></h3>"+'<p class="sm">This postseason against the line: '+ks.map((k=>k+"★ <b>"+rec(k)+"</b>")).join(" · ")+" · the bowl model on 2017–25 bowls, each projected from earlier seasons only: "+ks.map((k=>k+"★ "+BOWL_STARS[k][0]+"–"+BOWL_STARS[k][1])).join(" · ")+"</p>"+oddsHTML()+confHTML(P)+'<p class="sm">The bowls are on the slate above in the weekly card’s format. MODEL is the two teams’ power ratings plus the bowl model’s adjustment; HFA is home field for a team playing within 50 km of the venue (a campus playoff game, or a bowl in a team’s own city); INJ is the priced opt-outs; tap (i) on a game for the parts. Players reported out (opt-outs, transfers, injuries, from news, each with its source) are tagged “N out”: an offensive regular among them comes off his team’s projection at his season value, points a game over a replacement. The bowl model, fit on the 2016–25 bowls, then adjusts the projection: bowls land closer than the ratings say (the favorite gives back 2 to 3 points), opt-outs and regulars out cost a little more than their season value, the team that travels less gains a little, and a team with 8+ more days off than its opponent gives up 3.5 to 6 points (Army and Navy, who play each other in mid-December, and the playoff’s bye teams carry most of that; it rests on few games). Each bowl of 2017–25 projected from earlier seasons only: it missed by '+BOWL_WF.mae+" points a game against "+BOWL_WF.prev+" without it and the closing line’s "+BOWL_WF.line+" (its inputs were chosen on the 2016–22 bowls; on the 2023–25 bowls held out of that choice its edges of a star or more went "+BOWL_MODEL.w+"–"+BOWL_MODEL.l+"). Win% for a bowl is the projection against a normal 14 points wide (the width that fit those projections best). A team whose head coach is gone by the game is tagged (interim coach, new coach). Questionable players are shown, not priced or counted.</p>"}function renderSlate(){const rows=(D.rows||[]).filter((r=>r.stars>=S.min&&(S.win==="all"||winOf(r)===S.win)&&(!S.team||r.away.team===S.team||r.home.team===S.team)))
+el.innerHTML='<h3 class="day">BOWLS AND THE CFP<span><span class="sr">, </span>'+P.length+(P.length===1?" game":" games")+" on the slate</span></h3>"+'<p class="sm">This postseason against the line: '+ks.map((k=>k+"★ <b>"+rec(k)+"</b>")).join(" · ")+" · the bowl model on 2017–25 bowls, each projected from earlier seasons only: "+ks.map((k=>k+"★ "+BOWL_STARS[k][0]+"–"+BOWL_STARS[k][1])).join(" · ")+"</p>"+oddsHTML()+poolHTML(P)+confHTML(P)+'<p class="sm">The bowls are on the slate above in the weekly card’s format. MODEL is the two teams’ power ratings plus the bowl model’s adjustment; HFA is home field for a team playing within 50 km of the venue (a campus playoff game, or a bowl in a team’s own city); INJ is the priced opt-outs; tap (i) on a game for the parts. Players reported out (opt-outs, transfers, injuries, from news, each with its source) are tagged “N out”: an offensive regular among them comes off his team’s projection at his season value, points a game over a replacement. The bowl model, fit on the 2016–25 bowls, then adjusts the projection: bowls land closer than the ratings say (the favorite gives back 2 to 3 points), opt-outs and regulars out cost a little more than their season value, the team that travels less gains a little, and a team with 8+ more days off than its opponent gives up 3.5 to 6 points (Army and Navy, who play each other in mid-December, and the playoff’s bye teams carry most of that; it rests on few games). Each bowl of 2017–25 projected from earlier seasons only: it missed by '+BOWL_WF.mae+" points a game against "+BOWL_WF.prev+" without it and the closing line’s "+BOWL_WF.line+" (its inputs were chosen on the 2016–22 bowls; on the 2023–25 bowls held out of that choice its edges of a star or more went "+BOWL_MODEL.w+"–"+BOWL_MODEL.l+"). Win% for a bowl is the projection against a normal 14 points wide (the width that fit those projections best). A team whose head coach is gone by the game is tagged (interim coach, new coach). Questionable players are shown, not priced or counted.</p>"}function renderSlate(){const rows=(D.rows||[]).filter((r=>r.stars>=S.min&&(S.win==="all"||winOf(r)===S.win)&&(!S.team||r.away.team===S.team||r.home.team===S.team)))
 const groups=[]
 const byDay=(list,done)=>list.forEach((r=>{let g=groups.find((x=>x.date===r.date&&x.done===done))
 if(!g){g={date:r.date,done:done,rows:[]}
