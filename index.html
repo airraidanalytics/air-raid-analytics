@@ -122,6 +122,20 @@ main { padding-block: 16px 8px; }
 .postbox table.post td, .postbox table.post th { white-space: normal; }
 .postbox .hct { display: inline-block; font-size: 11px; font-weight: 700; padding: 0 6px; border-radius: 999px; background: var(--band); color: var(--muted); white-space: nowrap; cursor: help; }
 @media (max-width: 1079px) { .postbox table.post { font-size: 13px; } .postbox table.post td.kick { min-width: 64px; } }
+
+@media (max-width: 640px) {
+  .postbox table.post thead { display: none; }
+  .postbox table.post, .postbox table.post tbody { display: block; }
+  .postbox table.post tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 10px; padding: 10px 12px; border-bottom: 1px solid var(--rule); }
+  .postbox table.post td { display: block; padding: 0; text-align: left; border: 0; min-width: 0; }
+  .postbox table.post td.kick { grid-column: 1 / -1; color: var(--muted); font-size: 12px; }
+  .postbox table.post td.kick br { display: none; }
+  .postbox table.post td.kick .sm::before { content: ' \00b7  '; }
+  .postbox table.post td.pg { grid-column: 1 / -1; }
+  .postbox table.post td.pf { grid-column: 1 / -1; }
+  .postbox table.post td.pf:empty { display: none; }
+  .postbox table.post td[data-k]::before { content: attr(data-k); display: block; font-size: 11px; font-weight: 600; color: var(--muted); }
+}
 .tabs.more, .sitw.more, .dscr.more { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
 .tablebox.more { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
 table.slate { border-collapse: collapse; width: 100%; font-size: 14px; }
@@ -1065,6 +1079,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(alignStrip)
 const PLAYED_H=4
 const isDone=r=>!!(r.live&&r.live.state==="post")||!!r.result||!(r.live&&(r.live.state==="in"||r.live.state==="pp"||r.live.state==="pre"))&&isFinite(doneAt(r))&&Date.now()>=doneAt(r)
 const POST_SD=20
+const BOWL_TEST={n:374,mae:"13.58",line:"12.64",w:138,l:149,pct:"48.1"}
 function ncdf(z){const x=Math.abs(z)/Math.SQRT2,t=1/(1+.3275911*x)
 const e=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x)
 return z>=0?.5*(1+e):.5*(1-e)}function renderPost(){const el=$("post"),P=D.post||[],MXD=D.mx||{},TB={};(MXD.teams||[]).forEach((t=>{TB[t.t]=t}))
@@ -1077,11 +1092,18 @@ const m=a&&h&&a.pr!=null&&h.pr!=null?h.pr-a.pr+(g.neutral?0:H0):null
 const pj=m==null?"—":Math.abs(m)<.05?"Pick’em":esc(m>0?g.home:g.away)+" −"+Math.abs(m).toFixed(1)
 const ln=g.line==null?"—":Math.abs(g.line)<.05?"Pick’em":esc(g.line<0?g.home:g.away)+" −"+Math.abs(g.line).toFixed(1)
 const fin=g.hs!=null&&g.as!=null?esc(g.away)+" "+g.as+", "+esc(g.home)+" "+g.hs:""
-const ph=m==null?null:ncdf(m/POST_SD),wc=ph==null?"—":Math.abs(m)<.05?"50%":esc(m>0?g.home:g.away)+" "+Math.round(100*Math.max(ph,1-ph))+"%"
+const e=m==null||g.line==null?null:m+g.line
+const ed=e==null?"—":Math.abs(e)<.05?"0.0":esc(e>0?g.home:g.away)+" +"+Math.abs(e).toFixed(1)
+let res=""
+if(e!=null&&Math.abs(e)>=.05&&g.hs!=null&&g.as!=null){const r=g.hs-g.as+g.line
+res=r===0?"P":r>0===e>0?"W":"L"
+g._res=res}const ph=m==null?null:ncdf(m/POST_SD),wc=ph==null?"—":Math.abs(m)<.05?"50%":esc(m>0?g.home:g.away)+" "+Math.round(100*Math.max(ph,1-ph))+"%"
 const cx=x=>x?' <span class="hct" title="'+esc(x.tip)+'">'+esc(x.tag)+"</span>":""
-return'<tr><td class="kick">'+esc(g.date)+(g.kick?'<br><span class="sm">'+esc(g.kick)+"</span>":"")+'</td><td class="l">'+(g.name?"<b>"+esc(g.name)+"</b><br>":"")+esc(g.away)+cx(g.ax)+(g.neutral?" vs ":" at ")+esc(g.home)+cx(g.hx)+"</td><td>"+pj+"</td><td>"+wc+"</td><td>"+ln+'</td><td class="l">'+fin+"</td></tr>"}
+return'<tr><td class="kick">'+esc(g.date)+(g.kick?'<br><span class="sm">'+esc(g.kick)+"</span>":"")+'</td><td class="l pg">'+(g.name?"<b>"+esc(g.name)+"</b><br>":"")+esc(g.away)+cx(g.ax)+(g.neutral?" vs ":" at ")+esc(g.home)+cx(g.hx)+'</td><td data-k="Line">'+ln+'</td><td data-k="Projection">'+pj+'</td><td data-k="Edge"'+(res?' class="res-'+res+'" title="the side the projection favored against the line '+{W:"covered",L:"did not cover",P:"pushed"}[res]+'"':"")+">"+ed+'</td><td data-k="Win chance">'+wc+'</td><td class="l pf">'+fin+"</td></tr>"}
 el.hidden=false
-el.innerHTML='<h3 class="day">BOWLS AND THE CFP<span><span class="sr">, </span>'+P.length+(P.length===1?" game":" games")+", projections only</span></h3>"+'<div class="postbox"><table class="slate post"><thead><tr><th class="kick">Date</th><th class="l">Game</th><th title="The two teams’ power ratings, at a neutral site unless the game is on a campus">Projection</th><th title="The favorite’s chance to win: the projection against a normal 20 points wide, the width that best fits 2014–25 bowls">Win chance</th><th title="The closing consensus line (CFBD’s books), shown for reference">Line</th><th class="l">Final</th></tr></thead><tbody>'+P.map(row).join("")+"</tbody></table></div>"+'<p class="sm">Projections only, no picks or stars: each game is projected from the two teams’ power ratings (the Matchup Lab’s ratings-only spread), at a neutral site unless it is on a campus. In 2014–25 bowls a rating built at the season’s end missed by 0.8 points a game more than the closing line, while the weekly card is level with it: bowls add opt-outs, interim coaches and long layoffs that the ratings do not see. Win chance: the projection against a normal 20 points wide (bowl results scatter more than the regular season’s 14.7). A team whose head coach is gone by the game is tagged (interim coach, new coach); hover for who and when.</p>'}function renderSlate(){const rows=(D.rows||[]).filter((r=>r.stars>=S.min&&(S.win==="all"||winOf(r)===S.win)&&(!S.team||r.away.team===S.team||r.home.team===S.team)))
+const body=P.map(row).join("")
+const gw=P.filter((g=>g._res==="W")).length,gl=P.filter((g=>g._res==="L")).length,gp=P.filter((g=>g._res==="P")).length
+el.innerHTML='<h3 class="day">BOWLS AND THE CFP<span><span class="sr">, </span>'+P.length+(P.length===1?" game":" games")+", no stars or picks</span></h3>"+'<p class="sm">The projection’s side against the line, this postseason: <b>'+gw+"–"+gl+(gp?"–"+gp:"")+"</b>"+(gw+gl?" ("+(100*gw/(gw+gl)).toFixed(1)+"%)":"")+" · 2016–25 bowls, 1★-size edges and up: "+BOWL_TEST.w+"–"+BOWL_TEST.l+" ("+BOWL_TEST.pct+"%)</p>"+'<div class="postbox"><table class="slate post"><thead><tr><th class="kick">Date</th><th class="l">Game</th><th title="The closing consensus line (CFBD’s books)">Line</th><th title="The two teams’ power ratings, at a neutral site unless the game is on a campus">Projection</th><th title="The projection against the line: the side it likes more than the line does, by how much. Green / red once final: that side covered / did not">Edge</th><th title="The favorite’s chance to win: the projection against a normal 20 points wide, the width that best fits 2014–25 bowls">Win chance</th><th class="l">Final</th></tr></thead><tbody>'+body+"</tbody></table></div>"+'<p class="sm">The bowls in the weekly card’s format, without its stars and picks. Each game is projected from the two teams’ power ratings (the Matchup Lab’s ratings-only spread), at a neutral site unless it is on a campus. Why no stars: tested on '+BOWL_TEST.n+" bowls (2016–25, 2020 left out) before this page showed them, the model’s season-end ratings missed by "+BOWL_TEST.mae+" points a game against the closing line’s "+BOWL_TEST.line+", and its edges of a star’s size or more went "+BOWL_TEST.w+"–"+BOWL_TEST.l+" against the line ("+BOWL_TEST.pct+"%; the bigger edges did worse) — bowls add opt-outs, interim coaches and long layoffs that the ratings do not see, while the weekly card is level with the line. Win chance: the projection against a normal 20 points wide (bowl results scatter more than the regular season’s 14.7). A team whose head coach is gone by the game is tagged (interim coach, new coach); hover for who and when.</p>"}function renderSlate(){const rows=(D.rows||[]).filter((r=>r.stars>=S.min&&(S.win==="all"||winOf(r)===S.win)&&(!S.team||r.away.team===S.team||r.home.team===S.team)))
 const groups=[]
 const byDay=(list,done)=>list.forEach((r=>{let g=groups.find((x=>x.date===r.date&&x.done===done))
 if(!g){g={date:r.date,done:done,rows:[]}
