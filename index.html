@@ -116,6 +116,9 @@ main { padding-block: 16px 8px; }
 .pwf input { font: inherit; font-size: 16px; width: 170px; max-width: 46vw; padding: 5px 9px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--ink); }
 .pwf button { font: inherit; font-size: 14px; font-weight: 600; padding: 6px 12px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; cursor: pointer; }
 .pw-m { font-size: 13px; }
+
+.pv-note { color: var(--muted); font-size: 13px; margin: 2px 0 10px; }
+.pv-note[hidden] { display: none; }
 .tablebox { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; scrollbar-width: thin; }
 
 
@@ -659,21 +662,25 @@ th.srt:focus-visible, tr[tabindex]:focus-visible, .dec td[tabindex]:focus-visibl
   </section>
   <section id="view-dk" hidden>
     <div class="rh"><div><h2>DK Optimizer</h2><p id="dk-sub"></p></div></div>
+    <p class="pv-note" hidden>Preview access, shared for evaluation. Please don't copy or redistribute.</p>
     <p class="ta-msg" id="dk-msg0" role="status" hidden></p>
     <div id="dk-host"></div>
   </section>
   <section id="view-team" hidden>
     <div class="rh"><div><h2>Team Analyzer</h2><p id="ta-sub"></p></div></div>
+    <p class="pv-note" hidden>Preview access, shared for evaluation. Please don't copy or redistribute.</p>
     <p class="ta-msg" id="ta-msg" role="status" hidden></p>
     <div id="ta-host"></div>
   </section>
   <section id="view-coach" hidden>
     <div class="rh"><div><h2>Coach Ratings</h2><p id="cr-sub"></p></div></div>
+    <p class="pv-note" hidden>Preview access, shared for evaluation. Please don't copy or redistribute.</p>
     <p class="ta-msg" id="cr-msg" role="status" hidden></p>
     <div id="cr-host"></div>
   </section>
   <section id="view-nil" hidden>
     <div class="rh"><div><h2>NIL Value</h2><p id="nv-sub"></p></div></div>
+    <p class="pv-note" hidden>Preview access, shared for evaluation. Please don't copy or redistribute.</p>
     <p class="ta-msg" id="nv-msg" role="status" hidden></p>
     <div id="nv-host"></div>
   </section>
@@ -1762,7 +1769,10 @@ if(!b||b.tagName==="A")return
 e.preventDefault()
 show(b.dataset.view)}))
 const AK="ara.alt",AT=30*60*1e3
-const aGet=()=>{try{const v=JSON.parse(sessionStorage.getItem(AK)||"null")
+const PV_OPEN=true
+if(PV_OPEN)document.querySelectorAll(".pv-note").forEach((e=>{e.hidden=false}))
+const aGet=()=>{if(PV_OPEN)return{k:"",s:"",e:Infinity}
+try{const v=JSON.parse(sessionStorage.getItem(AK)||"null")
 if(v&&v.e>Date.now())return v
 if(v)sessionStorage.removeItem(AK)}catch(e){}return null}
 const TEAMT=$("tab-team")
@@ -1786,15 +1796,16 @@ if(!v)return
 M.hidden=false
 M.textContent="Opening "+c.label+"…"
 const job=(async()=>{const r=await fetch(fresh(c.src),{cache:"no-store"})
-const m=r.ok&&(await r.text()).match(/const D = (\{[^;]*\});/)
+let html
+if(PV_OPEN){html=r.ok?await r.text():""
+if(!/<template[\s>]/.test(html))throw new Error("unreachable")}else{const m=r.ok&&(await r.text()).match(/const D = (\{[^;]*\});/)
 const P=m&&JSON.parse(m[1])
 if(!P||!P.ct)throw new Error("unreachable")
 if(P.salt!==v.s)throw new Error("key")
 const key=await crypto.subtle.importKey("raw",taHex(v.k),"AES-GCM",false,["decrypt"])
 const buf=await crypto.subtle.decrypt({name:"AES-GCM",iv:taHex(P.iv)},key,taHex(P.ct))
-const html=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).text()
-if(!aGet())throw new Error("key")
-const doc=(new DOMParser).parseFromString(html,"text/html")
+html=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).text()
+if(!aGet())throw new Error("key")}const doc=(new DOMParser).parseFromString(html,"text/html")
 const host=$(c.host),root=host.shadowRoot||host.attachShadow({mode:"open"})
 root.innerHTML=doc.querySelector("template").innerHTML
 const dj=doc.querySelector('script[type="application/json"]')
@@ -1827,13 +1838,13 @@ const aTouch=()=>{const now=Date.now()
 if(now-aT<15e3)return
 aT=now
 const v=aGet()
-if(v){v.e=now+AT
+if(v&&!PV_OPEN){v.e=now+AT
 try{sessionStorage.setItem(AK,JSON.stringify(v))}catch(e){}}aState()};["pointerdown","keydown","scroll"].forEach((t=>window.addEventListener(t,aTouch,{passive:true})))
 document.addEventListener("visibilitychange",(()=>{if(!document.hidden){aT=0
 aTouch()}}))
 setInterval(aState,6e4)
 aState()
-if(TEAMT&&/^CFB\b/.test($("title").textContent)){const hx=s=>new Uint8Array(s.match(/../g).map((x=>parseInt(x,16))))
+if(!PV_OPEN&&TEAMT&&/^CFB\b/.test($("title").textContent)){const hx=s=>new Uint8Array(s.match(/../g).map((x=>parseInt(x,16))))
 const xh=b=>Array.from(new Uint8Array(b),(x=>x.toString(16).padStart(2,"0"))).join("")
 const unlock=async pw=>{let P
 try{const r=await fetch(fresh("team/"),{cache:"no-store"})
