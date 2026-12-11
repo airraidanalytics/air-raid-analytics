@@ -1738,8 +1738,9 @@ const s3=c&&(c.buckets||[]).find((b=>/^3/.test(b.label)))
 if(s3)t.push("<div><span>2026 three-star picks</span><b>"+s3.w+"–"+s3.l+"</b><small>"+s3.pct.toFixed(1)+"% vs the close</small></div>")
 const cf=(D.cfp&&D.cfp.teams||[]).slice().sort(((a,b)=>b.ch-a.ch))[0]
 if(cf)t.push("<div><span>Playoff favorite</span><b>"+esc(cf.t)+"</b><small>"+Math.round(100*cf.ch)+"% to win the title</small></div>")
-const nx=(D.rows||[]).filter((g=>g.home.score==null&&g.kick_iso&&Date.parse(g.kick_iso)>Date.now()-4*36e5)).sort(((a,b)=>Date.parse(a.kick_iso)-Date.parse(b.kick_iso)))[0]
-if(nx)t.push("<div><span>Next kickoff</span><b>"+esc(nx.away.abbr||nx.away.team)+(nx.neutral?" vs ":" @ ")+esc(nx.home.abbr||nx.home.team)+"</b><small>"+esc(new Date(nx.kick_iso).toLocaleString("en-US",{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:"America/New_York"}))+" ET"+(nx.bowl?" · "+esc(nx.bowl):"")+"</small></div>")
+const AB={};(D.ratings&&D.ratings.rows||[]).forEach((r=>{AB[r.team]=r.abbr}))
+const nx=(D.rows||[]).filter((g=>g.home.score==null&&g.kick_iso)).map((g=>({k:g.kick_iso,a:g.away.abbr||g.away.team,h:g.home.abbr||g.home.team,n:g.neutral,b:g.bowl}))).concat((D.post||[]).filter((g=>g.hs==null&&g.kiso&&!g.tbd&&g.home&&g.away&&!/\bTBD\b/i.test(g.home+" "+g.away))).map((g=>({k:g.kiso,a:AB[g.away]||g.away,h:AB[g.home]||g.home,n:g.neutral,b:g.name})))).filter((g=>Date.parse(g.k)>Date.now()-15*6e4)).sort(((a,b)=>Date.parse(a.k)-Date.parse(b.k)))[0]
+if(nx)t.push("<div><span>Next kickoff</span><b>"+esc(nx.a)+(nx.n?" vs ":" @ ")+esc(nx.h)+"</b><small>"+esc(new Date(nx.k).toLocaleString("en-US",{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:"America/New_York"}))+" ET"+(nx.b?" · "+esc(nx.b):"")+"</small></div>")
 return t.join("")}function show(h){VIEW=h
 try{if(location.hash.slice(1)!==h&&history.replaceState)history.replaceState(null,"","#"+h)}catch(e){}route()}function route(){const h=VIEW
 const TT=document.getElementById("tab-team")
