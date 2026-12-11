@@ -1393,8 +1393,9 @@ if(!o)return
 const k=mxLink(t,o,w&&MXA[w.o]?w.s:"n")
 if(k){show(k)
 if(e.detail===0&&$("mx-a"))$("mx-a").focus({preventScroll:true})}}))
-$("r-csv").addEventListener("click",(()=>csvDownload("air_raid_power_ratings_wk"+R.thru+".csv",["rank","team","wins","losses","conference","rating","off_rank","def_rank","st_rank","sched_rank","sched_avg_opp_rating","sor_rank","sor_top25_match","proj_wins","proj_losses","sched_left_rank","sched_left_avg_opp_rating","move"],RCUR.map((r=>{const wl=String(r.rec||"").match(/^(\d+)\D+(\d+)/)||[]
-return[r.rank,r.team,wl[1]==null?"":+wl[1],wl[2]==null?"":+wl[2],r.conf,r.rating_raw,r.ro,r.rd,r.rs,r.sosr,r.sos,r.sorr,r.sor,r.pw,r.pl,r.rsosr,r.rsos,r.move]})))))
+$("r-csv").addEventListener("click",(()=>csvDownload("air_raid_power_ratings_wk"+R.thru+".csv",["rank","team","wins","losses","conference","rating","off_rank","def_rank","st_rank","sched_rank","sched_avg_opp_rating","sor_rank","sor_top25_match","proj_wins","proj_losses","sched_left_rank","sched_left_avg_opp_rating","move"].concat(POSTM?["proj_wins_with_postseason","proj_losses_with_postseason","postseason_chance","postseason"]:[]),RCUR.map((r=>{const wl=String(r.rec||"").match(/^(\d+)\D+(\d+)/)||[]
+const x=POSTX[r.team]
+return[r.rank,r.team,wl[1]==null?"":+wl[1],wl[2]==null?"":+wl[2],r.conf,r.rating_raw,r.ro,r.rd,r.rs,r.sosr,r.sos,r.sorr,r.sor,r.pw,r.pl,r.rsosr,r.rsos,r.move].concat(POSTM?[r.pwt==null?"":+r.pwt.toFixed(2),r.plt==null?"":+r.plt.toFixed(2),x?+x.p.toFixed(4):"",x?x.cfp?"CFP title":"bowl win":""]:[])})))))
 $("conf").addEventListener("change",(e=>{setConf(e.target.value)
 renderRatings()}))
 $("q2").addEventListener("input",(e=>{S2.q=e.target.value
