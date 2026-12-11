@@ -1807,7 +1807,10 @@ if(l&&l.getAttribute("href"))l.href=fresh(l.getAttribute("href"))}),true)
 $("tabnav").addEventListener("click",(e=>{const b=e.target.closest(".tab")
 if(!b||b.tagName==="A")return
 e.preventDefault()
-show(b.dataset.view)}))
+const from=VIEW
+show(b.dataset.view)
+if(b.dataset.view!==from){const m=document.querySelector("header.mast"),t=m?Math.round(m.getBoundingClientRect().bottom+(window.scrollY||0)):0
+if((window.scrollY||0)>t)window.scrollTo(0,t)}}))
 const AK="ara.alt",AT=30*60*1e3
 const PV_OPEN=true
 if(PV_OPEN)document.querySelectorAll(".pv-note").forEach((e=>{e.hidden=false}))
