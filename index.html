@@ -1365,9 +1365,10 @@ return{o:g.away.team===t?g.home.team:g.away.team,s:g.neutral?"n":g.home.team===t
 const POSTX={};(D.rows||[]).filter((g=>g.post&&!/playoff/i.test(g.bowl||""))).forEach((g=>{const done=g.home.score!=null&&g.away.score!=null
 const hp=done?g.home.score>g.away.score?1:0:parseFloat(g.win)/100
 if(!isFinite(hp))return
-POSTX[g.home.team]={w:hp,l:1-hp,p:hp,tip:g.bowl+(done?" (final)":": "+Math.round(100*hp)+"% to win")}
-POSTX[g.away.team]={w:1-hp,l:hp,p:1-hp,tip:g.bowl+(done?" (final)":": "+Math.round(100*(1-hp))+"% to win")}}));(D.cfp&&D.cfp.teams||[]).forEach((t=>{const w=(t.seed>4?t.qf:0)+t.sf+t.fin+t.ch
-POSTX[t.t]={w:w,l:1-t.ch,p:t.ch,cfp:true,tip:"Playoff (seed "+t.seed+"): "+w.toFixed(2)+" expected wins, "+(100*t.ch).toFixed(1)+"% to win the title"}}))
+const at=o=>(g.bowl||"Bowl")+" vs "+o+(g.date?", "+g.date:"")
+POSTX[g.home.team]={w:hp,l:1-hp,p:hp,opp:g.away.team,game:g.bowl||"",tip:at(g.away.team)+(done?" (final)":": "+Math.round(100*hp)+"% to win")}
+POSTX[g.away.team]={w:1-hp,l:hp,p:1-hp,opp:g.home.team,game:g.bowl||"",tip:at(g.home.team)+(done?" (final)":": "+Math.round(100*(1-hp))+"% to win")}}));(D.cfp&&D.cfp.teams||[]).forEach((t=>{const w=(t.seed>4?t.qf:0)+t.sf+t.fin+t.ch
+POSTX[t.t]={w:w,l:1-t.ch,p:t.ch,cfp:true,opp:"",game:"College Football Playoff",tip:"Playoff (seed "+t.seed+"): "+w.toFixed(2)+" expected wins, "+(100*t.ch).toFixed(1)+"% to win the title"}}))
 const POSTM=RXR&&Object.keys(POSTX).length>0
 if(POSTM)R.rows.forEach((r=>{const x=POSTX[r.team]
 r.pwt=r.pw==null?null:r.pw+(x?x.w:0)
@@ -1393,9 +1394,9 @@ if(!o)return
 const k=mxLink(t,o,w&&MXA[w.o]?w.s:"n")
 if(k){show(k)
 if(e.detail===0&&$("mx-a"))$("mx-a").focus({preventScroll:true})}}))
-$("r-csv").addEventListener("click",(()=>csvDownload("air_raid_power_ratings_wk"+R.thru+".csv",["rank","team","wins","losses","conference","rating","off_rank","def_rank","st_rank","sched_rank","sched_avg_opp_rating","sor_rank","sor_top25_match","proj_wins","proj_losses","sched_left_rank","sched_left_avg_opp_rating","move"].concat(POSTM?["proj_wins_with_postseason","proj_losses_with_postseason","postseason_chance","postseason"]:[]),RCUR.map((r=>{const wl=String(r.rec||"").match(/^(\d+)\D+(\d+)/)||[]
+$("r-csv").addEventListener("click",(()=>csvDownload("air_raid_power_ratings_wk"+R.thru+".csv",["rank","team","wins","losses","conference","rating","off_rank","def_rank","st_rank","sched_rank","sched_avg_opp_rating","sor_rank","sor_top25_match","proj_wins","proj_losses","sched_left_rank","sched_left_avg_opp_rating","move"].concat(POSTM?["proj_wins_with_postseason","proj_losses_with_postseason","postseason_chance","postseason","postseason_game","postseason_opponent"]:[]),RCUR.map((r=>{const wl=String(r.rec||"").match(/^(\d+)\D+(\d+)/)||[]
 const x=POSTX[r.team]
-return[r.rank,r.team,wl[1]==null?"":+wl[1],wl[2]==null?"":+wl[2],r.conf,r.rating_raw,r.ro,r.rd,r.rs,r.sosr,r.sos,r.sorr,r.sor,r.pw,r.pl,r.rsosr,r.rsos,r.move].concat(POSTM?[r.pwt==null?"":+r.pwt.toFixed(2),r.plt==null?"":+r.plt.toFixed(2),x?+x.p.toFixed(4):"",x?x.cfp?"CFP title":"bowl win":""]:[])})))))
+return[r.rank,r.team,wl[1]==null?"":+wl[1],wl[2]==null?"":+wl[2],r.conf,r.rating_raw,r.ro,r.rd,r.rs,r.sosr,r.sos,r.sorr,r.sor,r.pw,r.pl,r.rsosr,r.rsos,r.move].concat(POSTM?[r.pwt==null?"":+r.pwt.toFixed(2),r.plt==null?"":+r.plt.toFixed(2),x?+x.p.toFixed(4):"",x?x.cfp?"CFP title":"bowl win":"",x?x.game:"",x?x.opp:""]:[])})))))
 $("conf").addEventListener("change",(e=>{setConf(e.target.value)
 renderRatings()}))
 $("q2").addEventListener("input",(e=>{S2.q=e.target.value
