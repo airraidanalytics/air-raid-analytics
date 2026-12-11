@@ -69,6 +69,16 @@ h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(30px, 
 .rec tfoot td, .rec tfoot th { border-top: 1px solid var(--rule); color: var(--muted); font-weight: 400; }
 .rec tfoot th { text-align: left; }
 .rec-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+
+.glance { display: none; }
+body[data-v]:not([data-v="slate"]) header.mast .glance { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; align-self: end; min-width: 0; max-width: 760px; }
+.glance div { background: var(--band); border-radius: 8px; padding: 9px 12px; min-width: 0; }
+.glance b { display: block; font-family: var(--font-display); font-weight: 700; font-size: 19px; line-height: 1.15; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.glance span, .glance small { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1000px) { body[data-v]:not([data-v="slate"]) header.mast .glance { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { body[data-v]:not([data-v="slate"]) header.mast .wrap { grid-template-columns: minmax(0, 1fr); } }
+
+@media (max-width: 1360px) { table.slate th, table.slate td { padding-inline: 4px; } }
 .rec-dots { display: none; }
 
 
@@ -561,6 +571,7 @@ th.srt:focus-visible, tr[tabindex]:focus-visible, .dec td[tabindex]:focus-visibl
       <div class="records" id="records" aria-label="Track record by star rating"></div>
       <div class="rec-dots" id="rec-dots"></div>
     </div>
+    <div class="glance" id="glance" aria-label="At a glance"></div>
   </div>
 </header>
 
@@ -1347,12 +1358,23 @@ const S2={q:""}
 const wkOpp=t=>{const g=(D.rows||[]).find((x=>x.away.team===t||x.home.team===t))
 if(!g)return null
 return{o:g.away.team===t?g.home.team:g.away.team,s:g.neutral?"n":g.home.team===t?"a":"b"}}
+const POSTX={};(D.rows||[]).filter((g=>g.post&&!/playoff/i.test(g.bowl||""))).forEach((g=>{const done=g.home.score!=null&&g.away.score!=null
+const hp=done?g.home.score>g.away.score?1:0:parseFloat(g.win)/100
+if(!isFinite(hp))return
+POSTX[g.home.team]={w:hp,l:1-hp,p:hp,tip:g.bowl+(done?" (final)":": "+Math.round(100*hp)+"% to win")}
+POSTX[g.away.team]={w:1-hp,l:hp,p:1-hp,tip:g.bowl+(done?" (final)":": "+Math.round(100*(1-hp))+"% to win")}}));(D.cfp&&D.cfp.teams||[]).forEach((t=>{const w=(t.seed>4?t.qf:0)+t.sf+t.fin+t.ch
+POSTX[t.t]={w:w,l:1-t.ch,p:t.ch,cfp:true,tip:"Playoff (seed "+t.seed+"): "+w.toFixed(2)+" expected wins, "+(100*t.ch).toFixed(1)+"% to win the title"}}))
+const POSTM=RXR&&Object.keys(POSTX).length>0
+if(POSTM)R.rows.forEach((r=>{const x=POSTX[r.team]
+r.pwt=r.pw==null?null:r.pw+(x?x.w:0)
+r.plt=r.pl==null?null:r.pl+(x?x.l:0)
+r.postp=x?x.cfp?1+x.p:x.p:null}))
 let RCUR=[]
 renderRatings=function(){const q=S2.q.trim().toLowerCase()
-const rhead="<thead><tr>"+sortTh("rtg","rank","#","","Sort by rank")+sortTh("rtg","team","Team","l","Sort by name")+'<th scope="col">Rec</th><th class="l cf" scope="col">Conf</th>'+sortTh("rtg","rating_raw","Rating","","Sort by rating",-1)+'<th class="barc" scope="col"><span class="sr">Rating bar</span></th>'+(VP?sortTh("rtg","vpm",'<abbr title="Each 2026 game: the final margin minus the model’s pregame projection (above the line = beat it). Sorts by the average of the last four.">Vs proj</abbr>',"vpc","Sort by the last four games against the projection",-1):"")+(RX?sortTh("rtg","ro",'<abbr title="Offense rank: opponent-adjusted EPA a play (the rating’s own offense component)">Off</abbr>',"mid")+sortTh("rtg","rd",'<abbr title="Defense rank: opponent-adjusted EPA a play allowed">Def</abbr>',"mid")+sortTh("rtg","rs",'<abbr title="Special-teams rank: opponent-adjusted net EPA a game on kickoffs, punts and field goals">ST</abbr>',"wide")+sortTh("rtg","sosr",'<abbr title="Schedule rank: the average power rating of the FBS opponents played (1 = toughest)">Sched</abbr>',"wide"):"")+(RXR?sortTh("rtg","sorr",'<abbr title="Strength of record rank: how hard this record would be for a top-25 team to match against the same FBS opponents and sites (1 = the strongest record)">SOR</abbr>',"wide")+sortTh("rtg","pw",'<abbr title="Projected final regular-season record: the record so far plus each remaining game’s win chance from the ratings">Proj</abbr>',"wide","Sort by projected wins",-1)+sortTh("rtg","rsosr",'<abbr title="Remaining schedule rank: the average power rating of the FBS opponents still to play (1 = toughest)">Left</abbr>',"wide"):"")+'<th scope="col">Move</th></tr></thead>'
+const rhead="<thead><tr>"+sortTh("rtg","rank","#","","Sort by rank")+sortTh("rtg","team","Team","l","Sort by name")+'<th scope="col">Rec</th><th class="l cf" scope="col">Conf</th>'+sortTh("rtg","rating_raw","Rating","","Sort by rating",-1)+'<th class="barc" scope="col"><span class="sr">Rating bar</span></th>'+(VP?sortTh("rtg","vpm",'<abbr title="Each 2026 game: the final margin minus the model’s pregame projection (above the line = beat it). Sorts by the average of the last four.">Vs proj</abbr>',"vpc","Sort by the last four games against the projection",-1):"")+(RX?sortTh("rtg","ro",'<abbr title="Offense rank: opponent-adjusted EPA a play (the rating’s own offense component)">Off</abbr>',"mid")+sortTh("rtg","rd",'<abbr title="Defense rank: opponent-adjusted EPA a play allowed">Def</abbr>',"mid")+sortTh("rtg","rs",'<abbr title="Special-teams rank: opponent-adjusted net EPA a game on kickoffs, punts and field goals">ST</abbr>',"wide")+sortTh("rtg","sosr",'<abbr title="Schedule rank: the average power rating of the FBS opponents played (1 = toughest)">Sched</abbr>',"wide"):"")+(RXR?sortTh("rtg","sorr",'<abbr title="Strength of record rank: how hard this record would be for a top-25 team to match against the same FBS opponents and sites (1 = the strongest record)">SOR</abbr>',"wide")+(POSTM?sortTh("rtg","pwt",'<abbr title="Projected final record with the postseason: the regular-season record plus the bowl’s win chance, or a playoff team’s expected wins (and its one loss unless it wins the title)">Proj</abbr>',"wide","Sort by projected wins",-1)+sortTh("rtg","postp",'<abbr title="Postseason: the bowl’s win chance from the bowl card, or a playoff team’s chance to win the title">Post</abbr>',"wide","Sort by postseason chance",-1):sortTh("rtg","pw",'<abbr title="Projected final regular-season record: the record so far plus each remaining game’s win chance from the ratings">Proj</abbr>',"wide","Sort by projected wins",-1)+sortTh("rtg","rsosr",'<abbr title="Remaining schedule rank: the average power rating of the FBS opponents still to play (1 = toughest)">Left</abbr>',"wide")):"")+'<th scope="col">Move</th></tr></thead>'
 const rows=sortRows("rtg",R.rows.filter((r=>(!FILT.conf||r.conf===FILT.conf)&&(!q||r.team.toLowerCase().includes(q)||String(r.abbr).toLowerCase()===q))),((r,k)=>r[k]))
 RCUR=rows
-$("rtg").innerHTML=rhead+"<tbody>"+(rows.length?rows.map((r=>'<tr class="'+(MXA[r.team]?"clk":"")+'"'+(MXA[r.team]?' tabindex="0" title="Open in the Matchup Lab"':"")+' data-t="'+esc(r.team)+'"><td class="rank">'+r.rank+'</td><td class="l"><span class="team">'+badge(r)+rank(r.ap)+"<span>"+esc(r.team)+"</span></span></td><td>"+esc(r.rec)+'</td><td class="cf">'+esc(r.conf)+'</td><td class="val">'+num(r.rating)+'</td><td class="barc">'+bar(r.rating_raw||0)+"</td>"+(VP?'<td class="vpc">'+vpStrip(r)+"</td>":"")+(RX?'<td class="mid">'+rkc(r.ro,"Offense #"+r.ro)+'</td><td class="mid">'+rkc(r.rd,"Defense #"+r.rd)+'</td><td class="wide">'+rkc(r.rs,"Special teams #"+r.rs)+'</td><td class="wide">'+rkc(r.sosr,"Opponents played averaged "+(r.sos==null?"":(r.sos>0?"+":"")+r.sos))+"</td>":"")+(RXR?'<td class="wide">'+rkc(r.sorr,r.sor==null?"":"A top-25 team would match this record "+(r.sor<.001?"under 0.1":(100*r.sor).toFixed(1))+"% of the time")+'</td><td class="wide">'+(r.pw==null?"—":'<span title="'+(r.left?r.left+(r.left===1?" game":" games")+" left":"Season complete")+'">'+r.pw.toFixed(1)+"–"+r.pl.toFixed(1)+"</span>")+"</td>"+'<td class="wide">'+(r.rsosr==null?"—":rkc(r.rsosr,r.rsn+" FBS "+(r.rsn===1?"opponent":"opponents")+" left, averaging "+(r.rsos>0?"+":"")+r.rsos))+"</td>":"")+"<td>"+mv(r.move)+"</td></tr>")).join(""):'<tr><td colspan="'+((RX?11:7)+(RXR?3:0)+(VP?1:0))+'" class="empty">No teams match.</td></tr>')+"</tbody>"
+$("rtg").innerHTML=rhead+"<tbody>"+(rows.length?rows.map((r=>'<tr class="'+(MXA[r.team]?"clk":"")+'"'+(MXA[r.team]?' tabindex="0" title="Open in the Matchup Lab"':"")+' data-t="'+esc(r.team)+'"><td class="rank">'+r.rank+'</td><td class="l"><span class="team">'+badge(r)+rank(r.ap)+"<span>"+esc(r.team)+"</span></span></td><td>"+esc(r.rec)+'</td><td class="cf">'+esc(r.conf)+'</td><td class="val">'+num(r.rating)+'</td><td class="barc">'+bar(r.rating_raw||0)+"</td>"+(VP?'<td class="vpc">'+vpStrip(r)+"</td>":"")+(RX?'<td class="mid">'+rkc(r.ro,"Offense #"+r.ro)+'</td><td class="mid">'+rkc(r.rd,"Defense #"+r.rd)+'</td><td class="wide">'+rkc(r.rs,"Special teams #"+r.rs)+'</td><td class="wide">'+rkc(r.sosr,"Opponents played averaged "+(r.sos==null?"":(r.sos>0?"+":"")+r.sos))+"</td>":"")+(RXR?'<td class="wide">'+rkc(r.sorr,r.sor==null?"":"A top-25 team would match this record "+(r.sor<.001?"under 0.1":(100*r.sor).toFixed(1))+"% of the time")+'</td><td class="wide">'+(POSTM?(r.pwt==null?"—":'<span title="'+esc("Regular season "+r.pw.toFixed(0)+"–"+r.pl.toFixed(0)+(POSTX[r.team]?"; "+POSTX[r.team].tip:"; no postseason game"))+'">'+r.pwt.toFixed(1)+"–"+r.plt.toFixed(1)+"</span>")+"</td>"+'<td class="wide">'+(POSTX[r.team]?'<span title="'+esc(POSTX[r.team].tip)+'">'+(POSTX[r.team].cfp?"CFP ":"")+Math.round(100*POSTX[r.team].p)+"%</span>":"—")+"</td>":(r.pw==null?"—":'<span title="'+(r.left?r.left+(r.left===1?" game":" games")+" left":"Season complete")+'">'+r.pw.toFixed(1)+"–"+r.pl.toFixed(1)+"</span>")+"</td>"+'<td class="wide">'+(r.rsosr==null?"—":rkc(r.rsosr,r.rsn+" FBS "+(r.rsn===1?"opponent":"opponents")+" left, averaging "+(r.rsos>0?"+":"")+r.rsos))+"</td>"):"")+"<td>"+mv(r.move)+"</td></tr>")).join(""):'<tr><td colspan="'+((RX?11:7)+(RXR?3:0)+(VP?1:0))+'" class="empty">No teams match.</td></tr>')+"</tbody>"
 $("r-note").textContent=RX?"Off, Def and ST rank the rating’s own opponent-adjusted components (EPA a play on offense, EPA a play allowed, net special-teams EPA a game); Sched ranks the average power rating of the FBS opponents played"+(RXR?"; SOR ranks how hard each record would be for a top-25 team to match against the same FBS opponents and sites, and Proj is the record so far plus each remaining game’s win chance; Left ranks the average power rating of the FBS opponents still to play (1 = toughest)":"")+". Click a column to sort"+(Object.keys(MXA).length?"; click a team to open it in the Matchup Lab against this week’s opponent.":"."):""
 $("count2").textContent=rows.length+(rows.length===1?" team":" teams")
 restick()
@@ -1703,7 +1725,17 @@ return(i<0?h:h.slice(0,i)).replace(/\?.*$/,"")+"?r="+Date.now().toString(36)+f}
 try{if(/(^|[?&])r=/.test(location.search.slice(1))&&history.replaceState)history.replaceState(null,"",location.pathname+location.hash)}catch(e){}let VIEW=location.hash.slice(1)
 let CURV="slate"
 function slateSub(){}let MAST=null
-function show(h){VIEW=h
+let GLANCE=""
+function glanceHTML(){const t=[]
+const c=(D.records||[]).find((r=>r.market==="close"&&/^2026/.test(r.window||"")))
+if(c&&c.ats)t.push("<div><span>2026 vs the close</span><b>"+c.ats.w+"–"+c.ats.l+"</b><small>"+c.ats.pct.toFixed(1)+"% against the spread</small></div>")
+const s3=c&&(c.buckets||[]).find((b=>/^3/.test(b.label)))
+if(s3)t.push("<div><span>2026 three-star picks</span><b>"+s3.w+"–"+s3.l+"</b><small>"+s3.pct.toFixed(1)+"% vs the close</small></div>")
+const cf=(D.cfp&&D.cfp.teams||[]).slice().sort(((a,b)=>b.ch-a.ch))[0]
+if(cf)t.push("<div><span>Playoff favorite</span><b>"+esc(cf.t)+"</b><small>"+Math.round(100*cf.ch)+"% to win the title</small></div>")
+const nx=(D.rows||[]).filter((g=>g.home.score==null&&g.kick_iso&&Date.parse(g.kick_iso)>Date.now()-4*36e5)).sort(((a,b)=>Date.parse(a.kick_iso)-Date.parse(b.kick_iso)))[0]
+if(nx)t.push("<div><span>Next kickoff</span><b>"+esc(nx.away.abbr||nx.away.team)+(nx.neutral?" vs ":" @ ")+esc(nx.home.abbr||nx.home.team)+"</b><small>"+esc(new Date(nx.kick_iso).toLocaleString("en-US",{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:"America/New_York"}))+" ET"+(nx.bowl?" · "+esc(nx.bowl):"")+"</small></div>")
+return t.join("")}function show(h){VIEW=h
 try{if(location.hash.slice(1)!==h&&history.replaceState)history.replaceState(null,"","#"+h)}catch(e){}route()}function route(){const h=VIEW
 const TT=document.getElementById("tab-team")
 const on=id=>{const e=document.getElementById(id)
@@ -1713,6 +1745,7 @@ if(v==="rk"&&SR.g!==h){SR.g=h}if(!MAST)MAST={k:$("kicker").textContent,m:$("meta
 document.body.dataset.v=v
 $("kicker").textContent=v==="slate"?MAST.k:"Air Raid Analytics"
 $("meta").innerHTML=v==="slate"||!(D.ratings&&D.ratings.thru)?MAST.m:"Ratings through Week "+esc(D.ratings.thru)
+if(!GLANCE)GLANCE=glanceHTML(),$("glance").innerHTML=GLANCE
 if(v==="mx"){mxRead(h)
 renderMx()}setConf(FILT.conf)
 if(v==="rk")renderRK()
