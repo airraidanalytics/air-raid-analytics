@@ -1733,9 +1733,10 @@ function slateSub(){}let MAST=null
 let GLANCE=""
 function glanceHTML(){const t=[]
 const c=(D.records||[]).find((r=>r.market==="close"&&/^2026/.test(r.window||"")))
-if(c&&c.ats)t.push("<div><span>2026 vs the close</span><b>"+c.ats.w+"–"+c.ats.l+"</b><small>"+c.ats.pct.toFixed(1)+"% against the spread</small></div>")
+const RS=' title="Re-scored on today’s model, which was chosen with 2026 games in its tests (the results header’s note)"'
+if(c&&c.ats)t.push("<div"+RS+"><span>2026 vs the close</span><b>"+c.ats.w+"–"+c.ats.l+"</b><small>"+c.ats.pct.toFixed(1)+"% ATS, re-scored</small></div>")
 const s3=c&&(c.buckets||[]).find((b=>/^3/.test(b.label)))
-if(s3)t.push("<div><span>2026 three-star picks</span><b>"+s3.w+"–"+s3.l+"</b><small>"+s3.pct.toFixed(1)+"% vs the close</small></div>")
+if(s3)t.push("<div"+RS+"><span>2026 three-star picks</span><b>"+s3.w+"–"+s3.l+"</b><small>"+s3.pct.toFixed(1)+"% vs the close, re-scored</small></div>")
 const cf=(D.cfp&&D.cfp.teams||[]).slice().sort(((a,b)=>b.ch-a.ch))[0]
 if(cf)t.push("<div><span>Playoff favorite</span><b>"+esc(cf.t)+"</b><small>"+Math.round(100*cf.ch)+"% to win the title</small></div>")
 const nx=(D.rows||[]).filter((g=>g.home.score==null&&g.kick_iso&&!g.tbd)).map((g=>({k:g.kick_iso,a:g.away.abbr||g.away.team,h:g.home.abbr||g.home.team,n:g.neutral,b:g.bowl}))).filter((g=>Date.parse(g.k)>Date.now()-15*6e4)).sort(((a,b)=>Date.parse(a.k)-Date.parse(b.k)))[0]
