@@ -342,6 +342,11 @@ details.how b { color: var(--ink); }
 <section id="teams" class="hide"><div class="card"><p class="note" style="margin:0 0 8px">Roster value = the sum of the players' market values (2026 players with 25+ snaps), by position group. At risk = each player's value times his chance of entering the portal (none for a player with no 2027 season: he leaves on eligibility). Power # and Rec = the team on the field (the site's Power Ratings); Field vs roster = its roster-value rank minus its Power Ratings rank, positive when it plays above what its roster is worth. Pick a team below for where its value sits.</p><div class="tw"><table id="tt"></table></div></div><div class="card" id="tbuild"></div></section>
 <section id="under" class="hide"><div class="card"><p class="note" style="margin:0 0 8px">Grade well above what the player's recruiting rating predicted (prior from recruiting, reliability-weighted), 200+ snaps, 3-star or lower / unrated.</p><div class="tw"><table id="ut"></table></div></div></section>
 <section id="xfer" class="hide"><div class="card"><p class="note" style="margin:0 0 8px">2026 transfers (moved schools since 2025) with a portal rating of 3 stars or lower, or unrated, ranked by NIL value ($).</p><div class="tw"><table id="xt"></table></div></div></section>
+
+<section id="portal" class="hide"><div class="kpis" id="pbk"></div><div class="card"><p class="note" id="pbn" style="margin:0 0 8px"></p>
+ <div class="ctl" style="margin:0 0 8px"><select id="pbpos" aria-label="Position"><option value="">All positions</option></select><select id="pbconf" aria-label="Conference"><option value="">All conferences</option></select></div>
+ <h3 style="margin:6px 0">Teams</h3><div class="tw"><table id="pbt"></table></div>
+ <h3 style="margin:14px 0 6px">Players on the list</h3><div class="tw"><table id="pbp"></table></div><button class="btn" id="pbmore" type="button">Show more</button></div></section>
 <section id="build" class="hide">
 
 <div class="tbw">
@@ -764,7 +769,7 @@ const usd=v=>v==null?"":"$"+(v>=999500?(v/1e6).toFixed(2)+"M":Math.round(v/1e3)+
 const rt=v=>v==null?'<span class="muted">–</span>':`<span class="chip ${v>=82?"t1":v>=74?"t2":v>=66?"t3":"t4"}">${v}</span>`
 const stars=v=>v?'<span class="star">'+"★".repeat(Math.round(v))+"</span>":'<span class="muted">-</span>'
 const ix=v=>'<span class="ix"><i style="width:'+Math.max(2,v*.5)+'px"></i>'+f1(v)+"</span>"
-const SECS=["players","teams","under","xfer","build","method"]
+const SECS=["players","teams","under","xfer","portal","build","method"]
 function show(t){if(!SECS.includes(t))t="players"
 SECS.forEach((id=>$("#"+id).classList.toggle("hide",id!==t)))
 if(t==="build")tbOpen()}function opts(sel,vals){vals.forEach((v=>{const o=document.createElement("option")
@@ -830,10 +835,39 @@ table($("#ut"),UC,U,["perf_over_recruit",-1]).draw()
 const XC=[{k:"name",h:"Player",l:1,nm:1},{k:"team",h:"Team",l:1},{k:"transfer_from",h:"From",l:1},{k:"position",h:"Pos",l:1,f:pos},{k:"class",h:"Cl",l:1,hm:1,t:CLT},{k:"snaps_2026",h:"Snaps"},{k:"transfer_rating",h:"Xfer rtg",f:v=>v==null?'<span class="muted">unrated</span>':f1(v)},{k:"rating",h:"Rating",f:rt},{k:"p_drafted",h:"P(draft)",f:pc,hm:1},PC.find((c=>c.k==="p_portal")),{k:"market_usd",h:"NIL value",f:usd}]
 const X=P.filter((p=>p.new_transfer_2026&&p.snaps_2026>=150&&(p.transfer_stars==null||p.transfer_stars<=3))).sort(((a,b)=>b.market_usd-a.market_usd)).slice(0,150)
 table($("#xt"),XC,X,["market_usd",-1]).draw()
+const PBX=P.filter((p=>p.pst>=1))
+const OFF=new Set(["QB","RB","WR","TE","OL"])
+const xh0=v=>String(v==null?"":v).replace(/[&<>"]/g,(m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m])))
+function pbTeams(pp){const by={}
+T.forEach((t=>{by[t.team]={team:t.team,conference:t.conference,roster:0,n_out:0,v_out:0,o_out:0,d_out:0,n_in:0,v_in:0,top:null,topv:-1}}))
+P.forEach((p=>{const b=by[p.team]
+if(b&&p.market_usd_next!=null)b.roster+=p.market_usd_next}))
+pp.forEach((p=>{const v=p.market_usd_next||0,b=by[p.team]
+if(b){b.n_out++
+b.v_out+=v
+if(OFF.has(p.position))b.o_out+=v
+else b.d_out+=v
+if(v>b.topv){b.topv=v
+b.top=p.name+" ("+p.position+")"}}const d=p.pst===2&&p.pto?by[p.pto]:null
+if(d){d.n_in++
+d.v_in+=v}}))
+return Object.values(by).filter((b=>b.n_out||b.n_in)).map((b=>Object.assign(b,{net:b.v_in-b.v_out,share:b.roster>0?b.v_out/b.roster:null})))}const PBT=[{k:"team",h:"Team",l:1,nm:1},{k:"conference",h:"Conf",l:1,hm:1},{k:"n_out",h:"Out",t:"players on the list from this team (25+ snaps this season)"},{k:"v_out",h:"Value out",f:usd,t:"their '27 value: what their projected 2027 play would command at 2026 prices"},{k:"share",h:"Of roster",f:pc,t:"value out as a share of the roster's '27 value (the players with a 2027 season, entrants included)"},{k:"o_out",h:"Offense",f:usd,hm:1},{k:"d_out",h:"Defense",f:usd,hm:1},{k:"n_in",h:"In",t:"players on the list committed to this team"},{k:"v_in",h:"Value in",f:v=>v?usd(v):'<span class="muted">–</span>'},{k:"net",h:"Net",f:v=>v==null?"":Math.abs(v)<500?'<span class="muted">–</span>':(v<0?"−":"+")+usd(Math.abs(v))},{k:"top",h:"Biggest loss",l:1,hm:1}]
+const PBP=[{k:"name",h:"Player",l:1,nm:1},{k:"team",h:"From",l:1},{k:"position",h:"Pos",l:1,f:pos},{k:"class",h:"Cl",l:1,hm:1},{k:"snaps_2026",h:"Snaps"},{k:"rating",h:"Rating",f:rt},{k:"p_drafted",h:"P(draft)",f:pc,hm:1},{k:"market_usd",h:"NIL value",f:usd},{k:"market_usd_next",h:"'27 value",f:usd},{k:"pto",h:"Status",l:1,f:(v,o)=>o.pst===2?v?"committed: "+String(v).replace(/[&<>"]/g,(m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]))):"committed":'<span class="muted">entered</span>'}]
+opts($("#pbpos"),["QB","RB","WR","TE","OL","DL","EDGE","LB","CB","S"])
+opts($("#pbconf"),[...new Set(P.map((p=>p.conference)))].sort())
+const pbt=table($("#pbt"),PBT,[],["v_out",-1]),pbp=table($("#pbp"),PBP,[],["market_usd_next",-1],50)
+function pbDraw(){const po=$("#pbpos").value,cf=$("#pbconf").value,pp=PBX.filter((p=>(!po||p.position===po)&&(!cf||p.conference===cf)))
+pbt.set(pbTeams(pp).filter((b=>!cf||b.conference===cf)))
+const n=pbp.set(pp,50)
+$("#pbmore").style.display=n>50?"":"none"
+const vo=pp.reduce(((a,p)=>a+(p.market_usd_next||0)),0),nc=pp.filter((p=>p.pst===2)).length,top=pp.slice().sort(((a,b)=>(b.market_usd_next||0)-(a.market_usd_next||0)))[0]
+$("#pbk").innerHTML=[[pp.length.toLocaleString(),"players on the list"+(po||cf?" (filtered)":"")],[usd(vo),"their '27 value"],[nc.toLocaleString(),"committed so far"],[top?xh(top.name):"–",top?"Top entrant &middot; "+xh(top.team)+" &middot; "+usd(top.market_usd_next):""]].map((k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`)).join("")}$("#pbn").innerHTML="The 2027 transfer list as of the last build"+(D.tb&&D.tb.asof&&D.tb.asof.built?" ("+xh0(D.tb.asof.built)+")":"")+": "+PBX.length+" players who played 25+ snaps for an FBS team this season, each valued by his '27 value. "+"Value out is a team's entrants; value in counts the ones committed to it, so the net reads as losses until commitments come in. A player who withdraws drops off at the next build.";["pbpos","pbconf"].forEach((id=>$("#"+id).addEventListener("input",pbDraw)))
+$("#pbmore").onclick=()=>pbp.more()
 const topP=P[0]
 const qb=P.filter((p=>p.position==="QB"))[0]
 const xh=v=>String(v==null?"":v).replace(/[&<>"]/g,(m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m])))
 $("#kpis").innerHTML=[[P.length.toLocaleString(),"players (25+ snaps)"],[xh(topP.name),"No. 1 &middot; "+xh(topP.team)+" &middot; "+usd(topP.market_usd)],[xh(qb.name),"Top QB &middot; "+xh(qb.team)+" &middot; "+usd(qb.market_usd)],[xh(T[0].team),"Top roster value &middot; "+usd(T[0].roster_usd)],[D.val.forward_all_rows.auc.toFixed(3),"Out-of-sample AUC, drafted"]].map((k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`)).join("")
+pbDraw()
 const V=D.val,fx=v=>v==null?"-":(+v).toFixed(3)
 const vr=(n,a,b)=>`<tr><td class="l">${n}</td><td>${fx(a.auc)}</td><td>${fx(b.auc)}</td><td>${fx(a.spearman_dv)}</td><td>${fx(b.spearman_pick_drafted)}</td><td>${fx(a.brier)}</td></tr>`
 const M=D.ip.market
