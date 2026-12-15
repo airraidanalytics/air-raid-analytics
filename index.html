@@ -99,6 +99,9 @@ body[data-v]:not([data-v="slate"]) header.mast .glance { display: grid; grid-tem
 .tabs.sub { background: none; padding: 0 3px; gap: 4px; }
 .tabs.sub .tab { font-size: 15px; padding: 3px 12px; border-radius: 999px; }
 .tabs.sub .tab[aria-current="page"] { background: var(--accent-soft); color: var(--accent-ink); box-shadow: none; }
+
+#sub-rk, #sub-coach, #sub-nil { margin-left: 8px; padding-left: 8px; border-left: 2px solid var(--rule); border-radius: 0; }
+#sub-rk .tab, #sub-coach .tab, #sub-nil .tab { font-size: 14px; padding: 2px 10px; }
 .tabs.sub .tabsep { align-self: center; color: var(--muted); font-size: 15px; padding: 0 2px; user-select: none; }   
 #egg { -webkit-tap-highlight-color: transparent; }
 .egg-f { display: flex; gap: 8px; max-width: 320px; margin-top: 12px; }
@@ -491,7 +494,8 @@ html.snap-rows { scroll-snap-type: y proximity; }
   .tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .tab { font-size: 15px; padding: 5px 10px; }
   .tabs.sub .tab { font-size: 14px; padding: 3px 10px; }
-  #tabs-main .tab { font-size: 14px; padding: 5px 8px; letter-spacing: 0; }   
+  #tabs-main .tab { font-size: 14px; padding: 5px 8px; letter-spacing: 0; }
+  #sub-rk .tab, #sub-coach .tab, #sub-nil .tab { font-size: 13px; padding: 2px 8px; }   
 }
 @media (max-width: 389px) { #tabs-main .tab { font-size: 13px; padding: 5px 6px; } }
 @media (max-width: 340px) { .rec { font-size: 12px; } .rec th, .rec td { padding: 3px 5px; } }
@@ -700,15 +704,28 @@ th.srt:focus-visible, tr[tabindex]:focus-visible, .dec td[tabindex]:focus-visibl
   <div class="wrap">
     
     <div class="tabnav" id="tabnav">
+    
     <div class="tabs" id="tabs-main">
-      <button class="tab" type="button" data-view="slate" id="tab-slate">Slate</button>
-      <button class="tab" type="button" data-view="qb" id="tab-pos" hidden>Position Ratings</button>
-      <button class="tab" type="button" data-view="ratings" id="tab-ratings">Power Ratings</button>
-      <button class="tab" type="button" data-view="mx" id="tab-mx" hidden>Matchup Lab</button>
-      <button class="tab" type="button" data-view="tp" id="tab-tp">Teams</button>
-      <button class="tab" type="button" data-view="out" id="tab-out">Availability</button>
+      <button class="tab grp" type="button" data-view="slate" id="g-slate">Slate</button>
+      <button class="tab grp" type="button" data-view="ratings" id="g-rat">Ratings</button>
+      <button class="tab grp" type="button" data-view="mx" id="g-tools" hidden>Tools</button>
+      <button class="tab grp" type="button" data-view="team" id="g-fo" hidden>Front Office</button>
       <button class="tab" type="button" data-view="model" id="tab-model">How it works</button>
+    </div>
+    <div class="tabs sub" id="grp-slate" hidden>
+      <button class="tab" type="button" data-view="slate" id="tab-slate">Games</button>
+      <button class="tab" type="button" data-view="out" id="tab-out">Availability</button>
+    </div>
+    <div class="tabs sub" id="grp-rat" hidden>
+      <button class="tab" type="button" data-view="ratings" id="tab-ratings">Power Ratings</button>
+      <button class="tab" type="button" data-view="tp" id="tab-tp">Teams</button>
+      <button class="tab" type="button" data-view="qb" id="tab-pos" hidden>Position Ratings</button>
+    </div>
+    <div class="tabs sub" id="grp-tools" hidden>
+      <button class="tab" type="button" data-view="mx" id="tab-mx" hidden>Matchup Lab</button>
       <button class="tab" type="button" data-view="dk" id="tab-dk" hidden>DK Optimizer</button>
+    </div>
+    <div class="tabs sub" id="grp-fo" hidden>
       <button class="tab" type="button" data-view="team" id="tab-team" hidden>Team Analyzer</button>
       <button class="tab" type="button" data-view="coach/hc" id="tab-coach" hidden>Coach Ratings</button>
       <button class="tab" type="button" data-view="nil/players" id="tab-nil" hidden>NIL Value</button>
@@ -1127,7 +1144,7 @@ if(!snQ)snQ=requestAnimationFrame(snaps)}
 window.addEventListener("resize",resnap)
 if(window.ResizeObserver){const ro=new ResizeObserver(resnap);[".mast",".bar","main"].forEach((s=>ro.observe(document.querySelector(s))))}if(document.fonts&&document.fonts.ready)document.fonts.ready.then(resnap)
 const HASPOST=(D.rows||[]).some((r=>r.post)),HASREG=(D.rows||[]).some((r=>!r.post))
-$("tab-slate").textContent=HASPOST?HASREG&&!D.bowl_season?"Week "+(D.week||"")+" + Bowls":"Bowl Slate":"Week "+(D.week||"")+" Slate"
+$("g-slate").textContent=HASPOST?HASREG&&!D.bowl_season?"Week "+(D.week||"")+" + Bowls":"Bowl Slate":"Week "+(D.week||"")+" Slate"
 const COLS=D.cols||[]
 const EMPTY=(D.rows||[]).length?"No games match these filters.":"Every game on this card has been played. The next card follows the weekend’s results."
 const ADJ={hfa:1,alt:1,inj:1,wx:1}
@@ -2115,7 +2132,18 @@ if(el)el.addEventListener("click",(e=>{const b=e.target.closest(".slink")
 if(b&&b.dataset.mx)show(b.dataset.mx)}))
 window.addEventListener("resize",(()=>{const v=$("view-tp")
 if(v&&!v.hidden)renderTeamPage(VIEW)}))})()
-function route(){const h=VIEW
+function groups(){[["g-slate","grp-slate",["tab-slate","tab-out"]],["g-rat","grp-rat",["tab-ratings","tab-tp","tab-pos"]],["g-tools","grp-tools",["tab-mx","tab-dk"]],["g-fo","grp-fo",["tab-team","tab-coach","tab-nil"]]].forEach((([g,row,ids])=>{const G=document.getElementById(g),Rw=document.getElementById(row)
+if(!G||!Rw)return
+const vis=ids.map((i=>document.getElementById(i))).filter((b=>b&&!b.hidden))
+const cur=vis.find((b=>b.getAttribute("aria-current")==="page"))
+G.hidden=!vis.length
+if(!vis.length){Rw.hidden=true
+G.setAttribute("aria-current","false")
+return}if(cur)G.dataset.last=cur.id
+const last=G.dataset.last?document.getElementById(G.dataset.last):null,tgt=last&&!last.hidden?last:vis[0]
+G.dataset.view=tgt.dataset.view
+G.setAttribute("aria-current",cur?"page":"false")
+Rw.hidden=!cur||vis.length<2}))}function route(){const h=VIEW
 const TT=document.getElementById("tab-team")
 const on=id=>{const e=document.getElementById(id)
 return!!(e&&!e.hidden)}
@@ -2171,6 +2199,7 @@ slateSub()
 $("sub-rk").hidden=v!=="rk"
 if(v==="rk")$("tab-pos").dataset.view=SR.g
 document.querySelectorAll('.tab[aria-current="page"]').forEach((cur=>{if(cur.scrollIntoView)cur.scrollIntoView({inline:"nearest",block:"nearest"})}))
+groups()
 cue()
 if(v==="slate"){alignStrip()
 fitFilters()
@@ -2257,7 +2286,7 @@ if(pf)pf.hidden=!PWON||on
 if(TEAMT){["team","coach","nil","dk"].forEach((k=>{const t=$("tab-"+k)
 if(t)t.hidden=!on
 if(!on)pvUnmount(k)}))
-if(!on&&["team","coach","nil","dk"].includes(CURV))show("slate")}}
+if(!on&&["team","coach","nil","dk"].includes(CURV))show("slate")}groups()}
 let aT=0
 const aTouch=()=>{const now=Date.now()
 if(now-aT<15e3)return
