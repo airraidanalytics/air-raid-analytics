@@ -152,6 +152,7 @@ table.dkt { font-size: 14px; }
 .dk-exp div span:last-child { color: var(--muted); }
 .dk-note { color: var(--muted); font-size: 13px; margin: 12px 0 0; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+#dk-val .dk-card { margin-top: 12px; } @media (max-width: 960px) { #dk-val { display: none; } }
 @media (max-width: 960px) { .dk-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "side" "filt" "pool"; } .rbox { max-height: 760px; }
   .dk-adv > summary { display: flex; align-items: baseline; gap: 10px; cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; }
   .dk-adv > summary::-webkit-details-marker { display: none; }
@@ -216,6 +217,7 @@ table.gl { font-size: 13.5px; } .gl th, .gl td { padding: 6px 9px; vertical-alig
     <div class="dk-side">
       <div class="dk-card dk-set" id="dk-set"></div>
       <div id="dk-out" aria-live="polite"></div>
+      <div id="dk-val"></div>
     </div>
   </div>
   <p class="dk-note" id="dk-note"></p>
@@ -294,6 +296,7 @@ sl.title=sl.textContent+" Projections and team points are our model’s."
 renderGames()
 pool()
 out()
+val()
 $("dk-note").textContent=(DK.done?DK.done+" ":"")+(DK.model||"")+" Lineups follow DraftKings’ rules (8 players, $50,000, players from 2+ games) and the settings. The upload file holds each player’s DraftKings ID in DraftKings’ bulk-upload layout; upload one lineup first."}function renderGames(){const s=slate(),G=sets(s)[2]
 $("dk-games").innerHTML='<button type="button" class="dk-g all" data-g="" aria-pressed="'+(G.size===0)+'">All games</button>'+s.games.map((g=>{const tf=s.tn||{}
 return'<button type="button" class="dk-g" data-g="'+esc(g.g)+'" aria-pressed="'+G.has(g.g)+'" title="Show only this game (click more games to add them)"><i>'+esc(kick(g.k))+"</i> "+logo(tf[g.a],g.a)+esc(g.a)+" <b>"+f1(g.pa)+"</b> @ "+logo(tf[g.h],g.h)+esc(g.h)+" <b>"+f1(g.ph)+"</b></button>"})).join("")}const inPos=p=>S.pos==="ALL"||S.pos==="S-FLEX"||p.p===S.pos||S.pos==="FLEX"&&(p.p==="RB"||p.p==="WR")
@@ -326,7 +329,11 @@ const k=S.li,l=lu[k],cnt={}
 lu.forEach((l=>l.forEach((i=>{cnt[i]=(cnt[i]||0)+1}))))
 const ex=Object.keys(cnt).map(Number).sort(((a,b)=>cnt[b]-cnt[a]||s.p[b].pr-s.p[a].pr)),pts=tot.map((t=>t[0]))
 $("dk-out").innerHTML='<p class="dk-msg" style="margin:0 0 8px">'+lu.length+(lu.length===1?" lineup":" lineups")+", projected "+f1(Math.min(...pts))+(lu.length>1?"–"+f1(Math.max(...pts)):"")+". "+esc(c.src)+"</p>"+'<div class="dk-card dk-lu" role="group" aria-roledescription="carousel" aria-label="Lineups"><div class="dk-car-h">'+'<button type="button" class="dk-nav" data-d="-1" aria-label="Previous lineup"'+(k===0?" disabled":"")+'>‹</button><b aria-live="polite">Lineup '+(k+1)+" of "+lu.length+"</b>"+'<button type="button" class="dk-nav" data-d="1" aria-label="Next lineup"'+(k===lu.length-1?" disabled":"")+">›</button></div>"+'<p class="dk-car-s">'+f1(tot[k][0])+" pts, ceiling "+f1(tot[k][2],0)+", "+money(tot[k][1])+(l.every((i=>s.p[i].act!=null))?"; <b>actual "+f1(l.reduce(((a,i)=>a+s.p[i].act),0))+"</b>":"")+"</p><table><tbody>"+l.map(((i,j)=>{const p=s.p[i]
-return'<tr><td class="s">'+SL[j]+'</td><td class="n"><button type="button" class="pn" data-i="'+i+'" title="Season game log">'+esc(p.n)+"</button>"+tag(p)+'</td><td class="t">'+logo(p.tf,p.t)+esc(p.t)+'</td><td class="r">'+money(p.s)+'</td><td class="r">'+f1(p.pr)+"</td></tr>"})).join("")+"</tbody></table></div>"+(lu.length>1?'<div class="dk-card dk-exp"><h3 style="margin:0 0 6px;font-size:13px">Exposure</h3>'+ex.slice(0,15).map((i=>"<div><span>"+esc(s.p[i].n)+' <span style="color:var(--muted)">'+esc(s.p[i].t)+"</span></span><span>"+Math.round(100*cnt[i]/lu.length)+"% ("+cnt[i]+")</span></div>")).join("")+"</div>":"")}$("dk-slate").addEventListener("change",(()=>{S.si=+$("dk-slate").value
+return'<tr><td class="s">'+SL[j]+'</td><td class="n"><button type="button" class="pn" data-i="'+i+'" title="Season game log">'+esc(p.n)+"</button>"+tag(p)+'</td><td class="t">'+logo(p.tf,p.t)+esc(p.t)+'</td><td class="r">'+money(p.s)+'</td><td class="r">'+f1(p.pr)+"</td></tr>"})).join("")+"</tbody></table></div>"+(lu.length>1?'<div class="dk-card dk-exp"><h3 style="margin:0 0 6px;font-size:13px">Exposure</h3>'+ex.slice(0,15).map((i=>"<div><span>"+esc(s.p[i].n)+' <span style="color:var(--muted)">'+esc(s.p[i].t)+"</span></span><span>"+Math.round(100*cnt[i]/lu.length)+"% ("+cnt[i]+")</span></div>")).join("")+"</div>":"")}function val(){const s=slate(),G=sets(s)[2],A=s.p.map(((p,i)=>({p:p,i:i}))).filter((({p:p})=>!isOut(p)&&p.pr>=5&&p.v!=null&&(!G.size||G.has(p.g))))
+const L=["QB","RB","WR"].flatMap((k=>A.filter((x=>x.p.p===k)).sort(((a,b)=>b.p.v-a.p.v)).slice(0,3)))
+$("dk-val").innerHTML=L.length?'<div class="dk-card dk-lu"><h3 style="margin:0 0 2px;font-size:13px">Most points for the money</h3><p class="dk-car-s" style="text-align:left">Projected points per $1,000, players projected for 5 or more</p><table><tbody>'+L.map((({p:p,i:i})=>'<tr><td class="s">'+esc(p.p)+'</td><td class="n"><button type="button" class="pn" data-i="'+i+'" title="Season game log">'+esc(p.n)+"</button>"+tag(p)+'</td><td class="t">'+logo(p.tf,p.t)+esc(p.t)+'</td><td class="r">'+money(p.s)+'</td><td class="r"><b>'+f1(p.v,2)+"</b></td></tr>")).join("")+"</tbody></table></div>":""}$("dk-val").addEventListener("click",(e=>{const pn=e.target.closest(".pn")
+if(pn)openLog(slate(),+pn.dataset.i)}))
+$("dk-slate").addEventListener("change",(()=>{S.si=+$("dk-slate").value
 S.li=0
 msg("")
 render()}))
@@ -338,6 +345,7 @@ else if(G.has(b.dataset.g))G.delete(b.dataset.g)
 else G.add(b.dataset.g)
 renderGames()
 pool()
+val()
 msg(G.size?G.size===1?"One game picked: Build lineups needs players from 2+ games (DraftKings’ rule), so pick another to build.":"Build lineups uses only the "+G.size+" games picked.":"")}))
 $("dk-pos").addEventListener("click",(e=>{const b=e.target.closest("button")
 if(!b)return
