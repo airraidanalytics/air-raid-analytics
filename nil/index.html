@@ -5103,15 +5103,16 @@ tbPersist()}const snTime=d=>{const m=/^([A-Z][a-z]{2})[a-z]* (\d{1,2}), (\d{4})$
 return i<0?null:m[3]+"-"+String(i+1).padStart(2,"0")+"-"+m[2].padStart(2,"0")},snD=d=>(d||"").replace(/, \d{4}$/,"")
 function snGone(id,c0,r0){const i=IDX.get(id),p=i==null?null:TBP[i]
 if(!p)return null
-const w=p.po===2||p.tr?"signed with "+esc2(destOf(p)||p.tr||"another school"):p.wd===2?"has declared for the draft":ST.inPortal&&p.po!==1&&p.t!==ST.team?"no longer in the portal":null
+const w=p.po===2||p.tr?"signed with "+esc2(destOf(p)||p.tr||"another school"):p.wd===2?"has declared for the draft":p.t===ST.team&&!leaving(p)?"stays with you: no longer in the portal":ST.inPortal&&p.po!==1&&p.t!==ST.team?"no longer in the portal":null
 if(w)return{p:p,w:w}
 const c=cost(p)
 return{p:p,w:c0>0&&c>c0*1.1?"now "+M$(c)+", was "+M$(c0):r0-p.r>=2?"now rated "+p.r+", was "+r0:"others give more for the money"}}function snHTML(){const S=SNC[ST.team],a=S&&S.a,b=S&&S.b
 if(SHR.on||!a||!b||!SOL||SOL.err||!SOL.rows||a.k!==b.k||b.k!==snKey()||b.d!==snDay())return""
 const old=new Map(a.r.map((x=>[x[0],x]))),now=new Map(SOL.rows.map((({c:c})=>[c.p.id,c]))),inn=SOL.rows.filter((({c:c})=>!old.has(c.p.id))).map((({c:c})=>c)),gone=a.r.filter((x=>!now.has(x[0]))).map((x=>snGone(...x))).filter(Boolean),day=snTime(a.d),more=n=>n>0?" and "+n+" more":""
 const mv=SOL.rows.map((({c:c})=>({c:c,o:old.get(c.p.id)}))).filter((x=>x.o&&x.o[1]>0&&Math.abs(x.c.cost-x.o[1])>=Math.max(2e4,.1*x.o[1]))).sort(((x,y)=>Math.abs(y.c.cost-y.o[1])-Math.abs(x.c.cost-x.o[1]))),dp=b.p-a.p,n0=a.r.length,kept=n0-a.r.filter((x=>!now.has(x[0]))).length
-const from=c=>c.rs?"yours":c.p.po===1&&pdS(c.p)?(day&&c.p.pd>=day?"new in the portal, ":"in the portal since ")+pdS(c.p):esc2(c.p.t)
-return'<div class="sn-b"><b>Since the data of '+esc2(snD(a.d))+":</b> "+(Math.abs(dp)<.05?"the plan is worth the same, "+sgn(b.p,1)+" points a game":"the plan went from "+sgn(a.p,1)+" to <b>"+sgn(b.p,1)+" points a game</b>")+(!inn.length&&!gone.length&&kept===n0?", with the same "+n0+" players.":"; "+kept+" of its "+n0+" players are still in it.")+(inn.length?" <b>In:</b> "+inn.slice(0,5).map((c=>pnb(c.p)+" ("+FL[c.p.f]+", "+from(c)+")")).join(", ")+more(inn.length-5)+".":"")+(gone.length?" <b>Out:</b> "+gone.slice(0,5).map((x=>pnb(x.p)+" ("+FL[x.p.f]+", "+x.w+")")).join(", ")+more(gone.length-5)+".":"")+(mv.length?" <b>Price:</b> "+mv.slice(0,4).map((x=>esc2(x.c.p.n)+" "+M$(x.o[1])+" &rarr; "+M$(x.c.cost))).join(", ")+more(mv.length-4)+".":"")+' <button class="mini" type="button" data-snx="1">Dismiss</button></div>'}function snShow(){const e=$$("tbSince")
+const wn=a.w==null||b.w==null?"":a.w.toFixed(1)===b.w.toFixed(1)?", "+b.w.toFixed(1)+" wins as before":", wins from "+a.w.toFixed(1)+" to <b>"+b.w.toFixed(1)+"</b>"
+const from=c=>c.rs?"yours, re-signed":c.p.po===1&&pdS(c.p)?(day&&c.p.pd>=day?"new in the portal, ":"in the portal since ")+pdS(c.p):esc2(c.p.t)
+return'<div class="sn-b"><b>Since the data of '+esc2(snD(a.d))+":</b> "+(Math.abs(dp)<.05?"the plan is worth the same, "+sgn(b.p,1)+" points a game":"the plan went from "+sgn(a.p,1)+" to <b>"+sgn(b.p,1)+" points a game</b>")+wn+(!inn.length&&!gone.length&&kept===n0?", with the same "+n0+" players.":"; "+kept+" of its "+n0+" players are still in it.")+(inn.length?" <b>In:</b> "+inn.slice(0,5).map((c=>pnb(c.p)+" ("+FL[c.p.f]+", "+from(c)+")")).join(", ")+more(inn.length-5)+".":"")+(gone.length?" <b>Out:</b> "+gone.slice(0,5).map((x=>pnb(x.p)+" ("+FL[x.p.f]+", "+x.w+")")).join(", ")+more(gone.length-5)+".":"")+(mv.length?" <b>Price:</b> "+mv.slice(0,4).map((x=>esc2(x.c.p.n)+" "+M$(x.o[1])+" &rarr; "+M$(x.c.cost))).join(", ")+more(mv.length-4)+".":"")+' <button class="mini" type="button" data-snx="1">Dismiss</button></div>'}function snShow(){const e=$$("tbSince")
 if(!e)return
 let h=""
 try{h=snHTML()}catch(x){h=""}if(e.innerHTML!==h)e.innerHTML=h}{const r0=render
